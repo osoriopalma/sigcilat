@@ -9,5 +9,4 @@ public class SigcilatApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(SigcilatApplication.class, args);
 	}
-
 }

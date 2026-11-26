@@ -1,0 +1,73 @@
+<!doctype html>
+<html
+  lang="es"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: layout(content=~{::content}, pageTitle='Faenas del ciudadano')}"
+>
+  <content>
+    <h2>Faenas del ciudadano</h2>
+
+    <p>
+      <b>Clave:</b> <span th:text="${ciudadano.claveConsecutiva}"></span><br />
+      <b>Nombre:</b>
+      <span
+        th:text="${ciudadano.nombre + ' ' + ciudadano.apellidoPaterno + ' ' + ciudadano.apellidoMaterno}"
+      ></span
+      ><br />
+      <b>CURP:</b> <span th:text="${ciudadano.curp}"></span>
+    </p>
+
+    <p>
+      <b>Pendientes:</b> <span th:text="${pendientes}">0</span> |
+      <b>Cumplidas:</b> <span th:text="${cumplidas}">0</span> | <b>Pagadas:</b>
+      <span th:text="${pagadas}">0</span> | <b>Representante:</b>
+      <span th:text="${representante}">0</span>
+    </p>
+
+    <table border="1" cellpadding="8" cellspacing="0">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Faena</th>
+          <th>Estado</th>
+          <th>Fecha cumplimiento</th>
+          <th>Monto pagado</th>
+          <th>Folio recibo</th>
+          <th>Observaciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="r : ${registros}">
+          <td th:text="${r.faena.fecha}">2026-01-01</td>
+          <td>
+            <a
+              th:href="@{/faenas/{id}(id=${r.faena.id})}"
+              th:text="${r.faena.titulo}"
+            >
+              Faena
+            </a>
+          </td>
+          <td th:text="${r.estado}">PENDIENTE</td>
+          <td
+            th:text="${r.fechaCumplimiento != null ? r.fechaCumplimiento : '-'}"
+          >
+            -
+          </td>
+          <td th:text="${r.montoPagado != null ? r.montoPagado : '-'}">-</td>
+          <td th:text="${r.folioRecibo != null ? r.folioRecibo : '-'}">-</td>
+          <td th:text="${r.observaciones != null ? r.observaciones : '-'}">
+            -
+          </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(registros)}">
+          <td colspan="7">Este ciudadano aún no tiene faenas asignadas.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      <a th:href="@{/ciudadanos}">Volver a ciudadanos</a>
+    </p>
+  </content>
+</html>

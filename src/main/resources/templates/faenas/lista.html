@@ -1,0 +1,39 @@
+<!doctype html>
+<html
+  lang="es"
+  xmlns:th="http://www.thymeleaf.org"
+  th:replace="~{fragments/layout :: layout(content=~{::content}, pageTitle='Faenas')}"
+>
+  <content>
+    <h2>Faenas</h2>
+
+    <p>
+      <a th:href="@{/faenas/nueva}">+ Nueva faena</a>
+    </p>
+
+    <table border="1" cellpadding="8" cellspacing="0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Fecha</th>
+          <th>Título</th>
+          <th>Costo</th>
+          <th>Activa</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="f : ${faenas}">
+          <td th:text="${f.id}">1</td>
+          <td th:text="${f.fecha}">2026-01-01</td>
+          <td th:text="${f.titulo}">Faena</td>
+          <td th:text="${f.costo != null ? f.costo : '-'}">-</td>
+          <td th:text="${f.activa}">true</td>
+          <td>
+            <a th:href="@{/faenas/{id}(id=${f.id})}">Ver detalle</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </content>
+</html>

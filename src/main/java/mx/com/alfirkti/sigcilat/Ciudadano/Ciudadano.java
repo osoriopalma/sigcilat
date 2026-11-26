@@ -6,7 +6,6 @@ package mx.com.alfirkti.sigcilat.Ciudadano;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import mx.com.alfirkti.sigcilat.common.AuditableEntity;
 
 /**

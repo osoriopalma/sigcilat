@@ -4,13 +4,14 @@
  */
 package mx.com.alfirkti.sigcilat.Ciudadano;
 
-import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.*;
+import mx.com.alfirkti.sigcilat.faena.FaenaEstado;
+import mx.com.alfirkti.sigcilat.faena.FaenaRegistroRepository;
 
 /**
  *
@@ -22,6 +23,9 @@ public class CiudadanoController {
 
     @Autowired
     private CiudadanoRepository ciudadanoRepository;
+
+    @Autowired
+    private FaenaRegistroRepository faenaRegistroRepository;
 
     // LISTA ACTIVOS (con búsqueda opcional)
     @GetMapping
@@ -69,8 +73,8 @@ public class CiudadanoController {
     @PostMapping("/{id}/desactivar")
     public String desactivar(@PathVariable Long id) {
 
-        Ciudadano ciudadano = ciudadanoRepository.findByIdAndActivoTrue(id).orElseThrow(()
-                -> new IllegalArgumentException("Ciudadano no encontrado o ya está dado de baja"));
+        Ciudadano ciudadano = ciudadanoRepository.findByIdAndActivoTrue(id)
+                .orElseThrow(() -> new IllegalArgumentException("Ciudadano no encontrado o ya está dado de baja"));
         ciudadano.setActivo(false);
         ciudadanoRepository.save(ciudadano);
         return "redirect:/ciudadanos";
@@ -89,7 +93,7 @@ public class CiudadanoController {
         return "ciudadanos/lista_inactivos";
     }
 
-// REACTIVAR
+    // REACTIVAR
     @PostMapping("/{id}/reactivar")
     public String reactivar(@PathVariable Long id) {
         Ciudadano c = ciudadanoRepository.findById(id)
@@ -106,7 +110,8 @@ public class CiudadanoController {
     public String formularioEditar(@PathVariable Long id, Model model) {
 
         Ciudadano ciudadano = ciudadanoRepository.findByIdAndActivoTrue(id)
-                .orElseThrow(() -> new IllegalArgumentException("No se puede editar: ciudadano no existe o está inactivo."));
+                .orElseThrow(
+                        () -> new IllegalArgumentException("No se puede editar: ciudadano no existe o está inactivo."));
 
         model.addAttribute("ciudadano", ciudadano);
         return "ciudadanos/editar";
@@ -122,7 +127,8 @@ public class CiudadanoController {
 
         // 1) SOLO ACTIVOS se editan
         Ciudadano ciudadano = ciudadanoRepository.findByIdAndActivoTrue(id)
-                .orElseThrow(() -> new IllegalArgumentException("No se puede editar: ciudadano no existe o está inactivo."));
+                .orElseThrow(
+                        () -> new IllegalArgumentException("No se puede editar: ciudadano no existe o está inactivo."));
 
         String curp = ciudadanoForm.getCurp() != null ? ciudadanoForm.getCurp().trim().toUpperCase() : null;
 
@@ -150,6 +156,25 @@ public class CiudadanoController {
 
         ciudadanoRepository.save(ciudadano);
         return "redirect:/ciudadanos";
+    }
+
+    // FAENAS POR CIUDADANO
+    @GetMapping("/{id}/faenas")
+    public String faenasCiudadano(@PathVariable Long id, Model model) {
+
+        Ciudadano ciudadano = ciudadanoRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Ciudadano no encontrado: " + id));
+
+        model.addAttribute("ciudadano", ciudadano);
+        model.addAttribute("registros", faenaRegistroRepository.findByCiudadanoIdOrderByFaenaFechaDesc(id));
+        model.addAttribute("pendientes",
+                faenaRegistroRepository.countByCiudadanoIdAndEstado(id, FaenaEstado.PENDIENTE));
+        model.addAttribute("cumplidas", faenaRegistroRepository.countByCiudadanoIdAndEstado(id, FaenaEstado.CUMPLIDA));
+        model.addAttribute("pagadas", faenaRegistroRepository.countByCiudadanoIdAndEstado(id, FaenaEstado.PAGADA));
+        model.addAttribute("representante",
+                faenaRegistroRepository.countByCiudadanoIdAndEstado(id, FaenaEstado.REPRESENTANTE));
+
+        return "ciudadanos/faenas";
     }
 
 }
